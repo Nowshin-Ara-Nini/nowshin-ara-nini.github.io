@@ -1,0 +1,94 @@
+/* enhance.css — page-drag intro, butterfly chase, goodbye nap, 3D coverflow projects, interactive 3D layer */
+/* 1. Sprites: tight uniform frames. Poses strip: sleep | wake | wave | run */
+.cat-sprite{background-image:url(public/assets/cat-poses.png);background-size:400% 100%;background-position:0 0;aspect-ratio:0.9406}
+.cat-sprite.running-cat,.cat-sprite.pull-cat{background-image:url(public/assets/cat-run-strip.png);aspect-ratio:1.2277}
+.cat-sprite.intro-cat{width:min(320px,70vw);height:auto;background-position:0 0;-webkit-mask-image:none!important;mask-image:none!important}
+.intro.awake .cat-sprite.intro-cat{background-position:33.333% 0}
+.intro.hello .cat-sprite.intro-cat{background-position:66.667% 0}
+.intro.pulling .cat-sprite.intro-cat{animation:none}
+.cat-sprite.hero-cat{width:clamp(190px,24vw,310px);height:auto;background-position:33.333% 0}
+.cat-sprite.hero-cat.leaving{background-position:100% 0}
+.cat-sprite.end-cat-cat{width:min(270px,68vw);height:auto;background-position:66.667% 0}
+.cat-sprite.end-cat-cat.drowsy{background-position:33.333% 0;animation:end-nap 3s ease-in-out infinite}
+.cat-sprite.end-cat-cat.sleeping{background-position:0 0}
+@keyframes hero-cat-idle{0%,38%,100%{background-position:33.333% 0}44%,91%{background-position:66.667% 0}}
+@keyframes run-frames{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.667% 0}75%{background-position:100% 0}}
+@media(max-width:650px){.cat-sprite.hero-cat{width:clamp(128px,38vw,190px)}}
+
+/* 2. Intro → the cat grabs the page corner (upper right) and drags the portfolio in */
+html.intro-lock{overflow:hidden}
+body.intro-lock main{height:100svh;overflow:hidden}
+body:not(.portfolio-dropped) main{opacity:0;transform:none}
+body.tug main{position:relative;z-index:110;background:#101322;transform-origin:0 100%;transition:none!important;box-shadow:-28px 28px 80px #000c}
+.cat-sprite.pull-cat{position:fixed;left:0;top:0;z-index:120;pointer-events:none;filter:drop-shadow(0 10px 10px #0007);animation:run-frames .3s steps(1,end) infinite}
+.intro.pulling{background:radial-gradient(ellipse at 48% 48%,#22213b 0,#141629 45%,#0c101d 100%)}
+.intro.pulling .intro-stars{opacity:.55}
+.intro .pull-tag{position:fixed;right:22px;bottom:auto;top:calc(20% + 70px);height:auto;width:max-content;white-space:nowrap}
+
+/* 3b. Meadow: the cat chases a butterfly */
+.running-cat-wrap{width:min(480px,62vw);height:200px;right:12%;bottom:70px;--cw:190px}
+.cat-runner{position:absolute;bottom:0;left:0;width:var(--cw);animation:cat-chase 8s linear infinite}
+.cat-jump{animation:cat-pounce 8s linear infinite;transform-origin:50% 90%}
+.cat-sprite.running-cat{position:relative;left:auto;bottom:auto;width:100%;height:auto;background-size:400% 100%;animation:run-frames .4s steps(1,end) infinite;filter:drop-shadow(0 8px 8px #08130c66)}
+.butterfly{position:absolute;width:42px;animation:bf-path 8s ease-in-out infinite}
+.bf-bob{animation:bf-bob .9s ease-in-out infinite alternate}
+.butterfly svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 0 8px #f4a6c988)}
+.bf-l,.bf-r{transform-origin:20px 15px;animation:flap .17s ease-in-out infinite alternate}
+.bf-r{animation-name:flap}.bf-l{animation-name:flap}
+@keyframes flap{to{transform:scaleX(.22)}}
+@keyframes bf-bob{to{transform:translate(8px,-14px) rotate(8deg)}}
+@keyframes cat-chase{0%{left:0;transform:scaleX(1)}46%{left:calc(100% - var(--cw));transform:scaleX(1)}52%{left:calc(100% - var(--cw));transform:scaleX(-1)}96%{left:0;transform:scaleX(-1)}100%{left:0;transform:scaleX(1)}}
+@keyframes cat-pounce{0%,26%,40%,72%,86%,100%{transform:none}33%{transform:translateY(-62px) rotate(-14deg)}79%{transform:translateY(-62px) rotate(-14deg)}}
+@keyframes bf-path{0%{left:calc(var(--cw) + 30px);bottom:120px}22%{left:60%;bottom:150px}33%{left:62%;bottom:90px}40%{left:80%;bottom:165px}48%{left:calc(100% - 30px);bottom:130px}60%{left:68%;bottom:150px}79%{left:30%;bottom:90px}86%{left:12%;bottom:170px}96%{left:calc(var(--cw) - 20px);bottom:130px}100%{left:calc(var(--cw) + 30px);bottom:120px}}
+.end-z{position:absolute;left:calc(50% + 50px);bottom:185px;color:#f0e4ff;font:italic 600 22px var(--serif);opacity:0;animation:zfloat 2.8s ease-out infinite;text-shadow:0 0 10px #b8a5ed}
+@keyframes zfloat{0%{opacity:0;transform:translate(0,10px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(26px,-48px) scale(1.2)}}
+
+/* 3c. Name drops in from above, then the rest rises */
+@keyframes name-drop{0%{opacity:0;transform:translateY(-75vh) rotate(-16deg) scale(1.4);filter:blur(10px)}58%{opacity:1;transform:translateY(16px) rotate(2deg) scale(.95,1.1);filter:blur(0)}76%{transform:translateY(-9px) scale(1.02,.97)}100%{opacity:1;transform:none;filter:none}}
+.hero.name-enter .wave-line span:not(.heading-star){animation:name-drop 1.15s cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(var(--i)*.07s + .05s)}
+.hero:not(.name-enter) .eyebrow,.hero:not(.name-enter) .hero-subtitle,.hero:not(.name-enter) .hero-actions,.hero:not(.name-enter) .scroll-cue{opacity:0;translate:0 24px}
+.hero .eyebrow,.hero .hero-subtitle,.hero .hero-actions,.hero .scroll-cue{transition:opacity .8s,translate .8s cubic-bezier(.2,.8,.2,1)}
+.hero.name-enter .eyebrow{transition-delay:.2s}.hero.name-enter .hero-subtitle{transition-delay:1.5s}.hero.name-enter .hero-actions{transition-delay:1.8s}.hero.name-enter .scroll-cue{transition-delay:2.2s}
+
+/* 3. Hero: mouse parallax + scroll depth + playful letters */
+.hero{perspective:1100px}
+.hero .hero-copy{transform:translateY(calc(-38px - var(--sy,0)*.2px)) rotateY(calc(var(--mx,0)*7deg)) rotateX(calc(var(--my,0)*-5deg));transition:transform .25s ease-out;transform-style:preserve-3d}
+.wave-field{transform:translate3d(calc(var(--mx,0)*-16px),calc(var(--my,0)*-8px + var(--sy,0)*.08px),0) scale(1.05);transition:transform .3s ease-out}
+.hero-flowers{transform:translate3d(calc(var(--mx,0)*-34px),calc(var(--my,0)*-10px),0);transition:transform .3s ease-out}
+.wave-line span:not(.heading-star){transition:translate .35s cubic-bezier(.3,1.6,.5,1),scale .35s,rotate .35s,color .3s}
+.wave-line span:not(.heading-star):hover{translate:0 -16px;scale:1.12;rotate:-5deg;color:#fff}
+.trail{position:fixed;z-index:150;pointer-events:none;color:#ffcfa6;font-size:14px;text-shadow:0 0 10px #f0a6b5;animation:trail 1s ease-out forwards}
+@keyframes trail{to{opacity:0;transform:translate(var(--dx),48px) rotate(200deg) scale(.2)}}
+
+/* 4. Projects: straight 3D coverflow */
+.project-rail{position:relative;gap:26px;cursor:grab;scroll-behavior:smooth;perspective:none;
+  padding:38px max(14px,calc(50% - 237px)) 50px max(14px,calc(50% - 237px))}
+.project-rail:after{content:"";flex:0 0 max(0px,calc(50% - 430px))}
+.project-rail.drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+.project-card{position:relative;scroll-snap-align:center}
+.project-rail .project-card.reveal{
+  transform:perspective(1300px) translate3d(0,var(--lift,0px),var(--tz,0px)) rotateX(var(--tx,0deg)) rotateY(calc(var(--ry,0deg) + var(--ty,0deg))) scale(var(--s,1))!important;
+  opacity:var(--o,1)!important;filter:none!important;
+  transition:transform 1s cubic-bezier(.16,.82,.18,1) calc(var(--i,0)*.09s),opacity .8s calc(var(--i,0)*.09s),box-shadow .35s,border-color .35s!important}
+.project-rail:not(.in) .project-card.reveal{transform:perspective(1300px) translate3d(0,80px,-220px) rotateX(32deg) scale(.88)!important;opacity:0!important}
+.project-rail.settled .project-card.reveal{transition:transform .18s ease-out,opacity .3s,box-shadow .35s,border-color .35s!important}
+.project-card.is-active{border-color:#ffc5a566;box-shadow:0 30px 70px #070811b0,0 0 38px #ffad8822}
+.project-card:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),#ffffff26,transparent 55%)}
+.project-card:hover:after{opacity:1}
+.news-paper,.forecast-paper,.map-art,.math-art,.invoice-sheet{transform:none!important}
+.project-card:hover .news-paper,.project-card:hover .forecast-paper,.project-card:hover .invoice-sheet{transform:translateY(-6px) scale(1.04)!important}
+.project-card .project-visual>*{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+
+/* 5. Tilt on other cards, 3D flip-in skills, spinning tech cube */
+.activity-card.visible.tilt-ready,.education-strip.visible.tilt-ready{transform:perspective(900px) translateY(var(--lift,0)) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));transition:transform .15s ease-out,border-color .35s,box-shadow .35s}
+.skill-group.reveal:not(.visible){transform:perspective(800px) rotateX(-75deg) translateY(30px);transform-origin:top;opacity:0}
+.skill-group.reveal.visible{transition-duration:.9s}
+.skill-group:nth-child(2).reveal.visible{transition-delay:.1s}.skill-group:nth-child(3).reveal.visible{transition-delay:.2s}.skill-group:nth-child(4).reveal.visible{transition-delay:.3s}
+.cube-wrap{perspective:700px;width:120px;height:120px;margin:38px 0 0 30px}
+.cube{position:relative;width:120px;height:120px;transform-style:preserve-3d;transform:rotateX(calc(-22deg + var(--cy,0deg))) rotateY(var(--cx,0deg));animation:cube-spin 16s linear infinite}
+.cube-wrap:hover .cube{animation-play-state:paused}
+.cube b{position:absolute;inset:0;display:grid;place-items:center;font:500 13px var(--mono);letter-spacing:.06em;color:#ffd9c2;background:linear-gradient(135deg,#ffb38c22,#b8a5ed22);border:1px solid #ffb38c77;box-shadow:inset 0 0 22px #b8a5ed22}
+.cube b:nth-child(1){transform:translateZ(60px)}.cube b:nth-child(2){transform:rotateY(90deg) translateZ(60px)}.cube b:nth-child(3){transform:rotateY(180deg) translateZ(60px)}
+.cube b:nth-child(4){transform:rotateY(-90deg) translateZ(60px)}.cube b:nth-child(5){transform:rotateX(90deg) translateZ(60px)}.cube b:nth-child(6){transform:rotateX(-90deg) translateZ(60px)}
+@keyframes cube-spin{to{transform:rotateX(calc(-22deg + var(--cy,0deg))) rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){.cube,.trail{animation:none!important}.intro.open{animation-duration:.01ms!important}}
