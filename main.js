@@ -52,7 +52,8 @@
     };
     requestAnimationFrame(step);
   });
-  // The cat runs to the upper-right corner, bites the page corner and drags the portfolio in diagonally.
+  // The cat runs to the upper-right corner, bites the page corner, turns around and
+  // runs away to the lower left, dragging the portfolio page in behind it.
   const startTug = async () => {
     const introCat = intro.querySelector('.intro-cat');
     const from = introCat.getBoundingClientRect();
@@ -69,22 +70,40 @@
     intro.classList.add('pulling');
     introCat.style.visibility = 'hidden';
     body.classList.add('tug', 'body-ready', 'portfolio-dropped');
-    const grab = (p) => ({ x: (1 - p) * W - cw * .93, y: H * (.2 + .8 * p) - ch * .42 });
-    const page = (p) => { mainEl.style.transform = `translate3d(${(1 - p) * W}px,${-(1 - p) * .8 * H}px,0) rotate(${(1 - p) * 9}deg)`; };
+
+    const MOUTH = .43; // mouth sits this many cat-widths from the cat's centre (facing right)
+    // s = 1 faces right, s = -1 faces left; the mouth stays pinned to (mx, my)
+    const place = (mx, my, s) => {
+      tugCat.style.transform = `translate3d(${mx - cw * (.5 + MOUTH * s)}px,${my - ch * .42}px,0) scaleX(${s})`;
+    };
+    const corner = (p) => ({ x: (1 - p) * W, y: H * (.2 + .8 * p) }); // the page's lower-left corner
+    const page = (p) => {
+      mainEl.style.transform = `translate3d(${(1 - p) * W}px,${-(1 - p) * .8 * H}px,0) rotate(${(1 - p) * 9}deg)`;
+    };
     const p0 = .05;
+    const c0 = corner(p0);
     page(p0);
-    const sx = from.left + from.width / 2 - cw / 2;
-    const sy = from.bottom - ch;
-    const g0 = grab(p0);
+
+    // 1. run (facing right) up to the corner
+    const mx0 = from.left + from.width / 2 - cw / 2 + cw * (.5 + MOUTH);
+    const my0 = from.bottom - ch * .58;
     await tween(1000, (k) => {
       const e = ease(k);
-      tugCat.style.transform = `translate3d(${sx + (g0.x - sx) * e}px,${sy + (g0.y - sy) * e - Math.sin(Math.PI * k) * 70}px,0)`;
+      place(mx0 + (c0.x - mx0) * e, my0 + (c0.y - my0) * e - Math.sin(Math.PI * k) * 70, 1);
     });
-    await tween(2300, (k) => {
-      const p = p0 + (1 - p0) * ease(k);
+    // 2. bite the corner and turn around
+    await tween(500, (k) => place(c0.x, c0.y + Math.sin(Math.PI * k) * 6, 1 - 2 * ease(k)));
+    // 3. run left & down with the page trailing behind; let go near the end and keep running off-screen
+    const PR = .78;
+    const glide = (k) => .5 - .5 * Math.cos(Math.PI * k);
+    let kr = null, rx = 0, ry = 0;
+    await tween(3200, (k) => {
+      const p = p0 + (1 - p0) * glide(k);
       page(p);
-      const g = grab(p);
-      tugCat.style.transform = `translate3d(${g.x}px,${g.y + Math.sin(k * 60) * 3}px,0) rotate(${-5 * (1 - k)}deg)`;
+      const bob = Math.sin(k * 70) * 4;
+      if (kr === null && p >= PR) { kr = k; const c = corner(p); rx = c.x; ry = c.y; }
+      if (kr === null) { const c = corner(p); place(c.x, c.y + bob, -1); }
+      else place(rx - (k - kr) * 2.2 * W, ry + bob, -1);
     });
     if (tugging) finishPortfolioEntrance();
   };

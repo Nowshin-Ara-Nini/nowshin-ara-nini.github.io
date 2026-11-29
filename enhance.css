@@ -92,3 +92,4 @@ body.tug main{position:relative;z-index:110;background:#101322;transform-origin:
 .cube b:nth-child(4){transform:rotateY(-90deg) translateZ(60px)}.cube b:nth-child(5){transform:rotateX(90deg) translateZ(60px)}.cube b:nth-child(6){transform:rotateX(-90deg) translateZ(60px)}
 @keyframes cube-spin{to{transform:rotateX(calc(-22deg + var(--cy,0deg))) rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.cube,.trail{animation:none!important}.intro.open{animation-duration:.01ms!important}}
+.intro.pulling .hello-bubble{opacity:0!important;transition:opacity .3s}
